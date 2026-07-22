@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d1220">
+<title>Myrithia Kingdom</title>
+<meta name="description" content="A candlelit text RPG — Warrior, Ranger, or Mage, nine regions, one legendary weapon.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:title" content="Myrithia Kingdom">
+<meta property="og:description" content="A candlelit text RPG — Warrior, Ranger, or Mage, nine regions, one legendary weapon.">
+<meta property="og:image" content="icon.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1220;          /* deep candlelit dark */
+    --ink-2:#141b2e;        /* raised panel */
+    --ink-3:#1c2540;        /* border / rule */
+    --brass:#c9a24b;        /* gold accent */
+    --brass-dim:#8a7233;
+    --parch:#e8dcc0;        /* parchment text */
+    --parch-dim:#a99f88;
+    --blood:#b5423a;        /* danger / combat */
+    --arcane:#57b0ad;       /* magic / teal */
+    --leaf:#7fa05a;         /* success / heal */
+    --shadow:rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #17203a 0%, var(--ink) 55%) fixed;
+    color:var(--parch);
+    font-family:'EB Garamond',Georgia,serif;
+    font-size:17px;line-height:1.5;
+    display:flex;flex-direction:column;
+    min-height:100dvh;
+    overflow:hidden;
+  }
+  #app{
+    width:100%;max-width:640px;margin:0 auto;
+    flex:1;display:flex;flex-direction:column;min-height:0;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+
+  /* ---- header ---- */
+  header{
+    padding:10px 16px 8px;
+    border-bottom:1px solid var(--ink-3);
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:linear-gradient(180deg,rgba(201,162,75,.06),transparent);
+  }
+  .crest{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;
+    color:var(--brass);font-size:15px;text-transform:uppercase;}
+  .hdr-meta{margin-left:auto;display:flex;gap:14px;font-family:'JetBrains Mono',monospace;
+    font-size:12px;color:var(--parch-dim);align-items:center}
+  .hdr-meta b{color:var(--brass);font-weight:600}
+  .coin::before{content:"◈ ";color:var(--brass)}
+
+  /* ---- tabs ---- */
+  nav{display:flex;border-bottom:1px solid var(--ink-3);background:var(--ink)}
+  nav button{
+    flex:1;background:none;border:none;color:var(--parch-dim);
+    font-family:'Cinzel',serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    padding:10px 4px;cursor:pointer;border-bottom:2px solid transparent;transition:.15s;
+  }
+  nav button.active{color:var(--brass);border-bottom-color:var(--brass)}
+  nav button:disabled{opacity:.3;cursor:default}
+
+  /* ---- main scroll area ---- */
+  main{flex:1;overflow-y:auto;padding:16px;min-height:0;-webkit-overflow-scrolling:touch}
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ---- narrative log ---- */
+  #log .line{margin:0 0 9px;animation:fade .35s ease}
+  #log .sys{color:var(--brass);font-family:'Cinzel',serif;font-size:13px;letter-spacing:.08em;
+    text-transform:uppercase;margin-top:4px}
+  #log .loc{font-family:'Cinzel',serif;color:var(--brass);font-size:19px;font-weight:700;
+    letter-spacing:.05em;margin:2px 0 6px;border-bottom:1px solid var(--ink-3);padding-bottom:6px}
+  #log .hit{color:var(--blood)}
+  #log .heal{color:var(--leaf)}
+  #log .magic{color:var(--arcane)}
+  #log .loot{color:var(--brass)}
+  #log .dim{color:var(--parch-dim);font-style:italic}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+  /* ---- enemy / combat banner ---- */
+  .foe{border:1px solid var(--ink-3);border-left:3px solid var(--blood);
+    background:var(--ink-2);border-radius:6px;padding:10px 12px;margin:0 0 12px}
+  .foe .name{font-family:'Cinzel',serif;color:var(--parch);font-size:16px;font-weight:700}
+  .bar{height:9px;border-radius:5px;background:#2a1414;overflow:hidden;margin-top:6px;
+    border:1px solid rgba(0,0,0,.4)}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#c0453b,#e06a5f);transition:width .3s}
+  .bar.mp > i{background:linear-gradient(90deg,#3a7d7a,#57b0ad)}
+  .bar.xp > i{background:linear-gradient(90deg,var(--brass-dim),var(--brass))}
+  .barlbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--parch-dim);
+    display:flex;justify-content:space-between;margin-top:8px}
+
+  /* ---- action buttons ---- */
+  footer{border-top:1px solid var(--ink-3);padding:12px 14px;background:var(--ink)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .actions.one{grid-template-columns:1fr}
+  .actions.three{grid-template-columns:1fr 1fr 1fr}
+  button.act{
+    font-family:'Cinzel',serif;font-size:13px;letter-spacing:.03em;
+    background:var(--ink-2);color:var(--parch);
+    border:1px solid var(--ink-3);border-radius:7px;
+    padding:13px 10px;cursor:pointer;transition:.12s;
+    display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;
+  }
+  button.act:hover{border-color:var(--brass-dim);background:#1a2338}
+  button.act:active{transform:translateY(1px)}
+  button.act small{font-family:'EB Garamond',serif;font-size:11px;color:var(--parch-dim);
+    letter-spacing:0;text-transform:none}
+  button.act.gold{border-color:var(--brass-dim);color:var(--brass)}
+  button.act.danger{border-color:#5c2723;color:#e08a82}
+  button.act.magic{border-color:#2f5f5d;color:var(--arcane)}
+  button.act:disabled{opacity:.35;cursor:default}
+  button.act:disabled:hover{background:var(--ink-2);border-color:var(--ink-3)}
+
+  /* ---- character sheet ---- */
+  .sheet h2,.map h2,.shop h2{font-family:'Cinzel',serif;color:var(--brass);font-size:15px;
+    letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px}
+  .sheet .who{font-family:'Cinzel',serif;font-size:22px;color:var(--parch);margin:0 0 2px}
+  .sheet .sub{color:var(--parch-dim);font-style:italic;margin:0 0 14px}
+  .abilities{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .abil{border:1px solid var(--ink-3);border-radius:6px;padding:8px 4px;text-align:center;background:var(--ink-2)}
+  .abil .k{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--parch-dim);letter-spacing:.1em}
+  .abil .v{font-family:'Cinzel',serif;font-size:22px;color:var(--parch);line-height:1.1}
+  .abil .m{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--brass)}
+  .rows{margin:14px 0}
+  .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ink-3);
+    font-size:15px}
+  .row .k{color:var(--parch-dim)}
+  .row .v{color:var(--parch);text-align:right}
+  .row .v.mono{font-family:'JetBrains Mono',monospace;font-size:13px}
+  .tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;
+    padding:2px 7px;border:1px solid var(--brass-dim);border-radius:20px;color:var(--brass);
+    margin:2px 4px 2px 0}
+  .invlist{margin:6px 0 0}
+  .invitem{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--ink-3);
+    font-size:14px;align-items:center;gap:8px}
+  .invitem .d{color:var(--parch-dim);font-size:12px;font-style:italic}
+
+  /* ---- ascii map ---- */
+  .map pre{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.35;
+    color:var(--parch-dim);background:var(--ink-2);border:1px solid var(--ink-3);border-radius:8px;
+    padding:14px 10px;overflow-x:auto;white-space:pre;margin:10px 0}
+  .map pre b{color:var(--brass);font-weight:700}
+  .map pre .cur{color:var(--blood);font-weight:700}
+  .maplegend{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--parch-dim);line-height:1.7}
+
+  /* ---- shop ---- */
+  .shopitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ink-3)}
+  .shopitem .info{flex:1;min-width:0}
+  .shopitem .nm{font-family:'Cinzel',serif;font-size:14px;color:var(--parch)}
+  .shopitem .ds{font-size:12px;color:var(--parch-dim);font-style:italic}
+  .shopitem .price{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--brass);white-space:nowrap}
+  .shopitem button{font-family:'Cinzel',serif;font-size:11px;background:var(--ink-3);color:var(--parch);
+    border:1px solid var(--brass-dim);border-radius:6px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+  .shopitem button:disabled{opacity:.35;cursor:default}
+  .shopitem button:active{transform:translateY(1px)}
+
+  /* ---- title ---- */
+  .title-wrap{text-align:center;padding:24px 8px}
+  .title-wrap .big{font-family:'Cinzel',serif;font-weight:700;font-size:34px;color:var(--brass);
+    letter-spacing:.06em;line-height:1.1;margin:0;text-shadow:0 2px 18px rgba(201,162,75,.25)}
+  .title-wrap .sm{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.35em;color:var(--parch-dim);
+    text-transform:uppercase;margin:10px 0 0}
+  .title-orn{color:var(--brass-dim);font-size:20px;margin:16px 0 4px;letter-spacing:.3em}
+  .flavor{color:var(--parch-dim);font-style:italic;max-width:420px;margin:18px auto 0;font-size:15px}
+
+  /* ---- name/class picker ---- */
+  .field{margin:14px 0}
+  .field label{display:block;font-family:'Cinzel',serif;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--brass);margin-bottom:7px}
+  .field input{width:100%;background:var(--ink-2);border:1px solid var(--ink-3);border-radius:7px;
+    color:var(--parch);font-family:'EB Garamond',serif;font-size:17px;padding:12px}
+  .field input:focus{outline:none;border-color:var(--brass-dim)}
+  .classcard{border:1px solid var(--ink-3);border-radius:8px;padding:12px 14px;margin:9px 0;
+    cursor:pointer;background:var(--ink-2);transition:.12s}
+  .classcard:hover{border-color:var(--brass-dim)}
+  .classcard.sel{border-color:var(--brass);background:#1a2136;box-shadow:0 0 0 1px var(--brass) inset}
+  .classcard .cn{font-family:'Cinzel',serif;font-size:17px;color:var(--parch);font-weight:700}
+  .classcard .cd{color:var(--parch-dim);font-size:13px;font-style:italic;margin:3px 0 6px}
+  .classcard .cs{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--brass)}
+
+  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);
+    background:var(--ink-3);color:var(--parch);border:1px solid var(--brass-dim);
+    padding:9px 16px;border-radius:20px;font-size:14px;z-index:50;
+    box-shadow:0 6px 20px var(--shadow);animation:pop .25s;max-width:90%}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-thumb{background:var(--ink-3);border-radius:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="crest">Myrithia</span>
+    <div class="hdr-meta" id="hdrMeta"></div>
+  </header>
+  <nav id="tabs">
+    <button data-tab="adventure" class="active">Adventure</button>
+    <button data-tab="character">Character</button>
+    <button data-tab="map">Map</button>
+    <button data-tab="menu">Menu</button>
+  </nav>
+  <main>
+    <div class="view active" id="view-adventure"><div id="log"></div></div>
+    <div class="view sheet" id="view-character"></div>
+    <div class="view map" id="view-map"></div>
+    <div class="view" id="view-menu"></div>
+  </main>
+  <footer><div class="actions" id="actions"></div></footer>
+</div>
+
+<script>
+/* ============================================================
+   MYRITHIA KINGDOM — core engine
+   Pure logic (data, combat, leveling, world, save serialize) is
+   kept DOM-free so it can be unit-tested under Node. DOM wiring
+   only runs when a document exists.
+   ============================================================ */
+
+/* ---------- data: classes ---------- */
+var CLASSES = {
+  Warrior: {
+    blurb:"A bulwark of steel. Trades finesse for raw might and endurance.",
+    stats:{STR:16,DEX:11,CON:15,INT:9,WIS:10,CHA:12},
+    baseHP:32, baseMP:12, hpPerLevel:9, mpPerLevel:2,
+    primary:"STR",
+    startWeapon:"iron_sword", startArmor:"leather",
+    abilities:["power_strike","shield_bash"],
+    summary:"STR 16 · CON 15 · d8 hits"
+  },
+  Ranger: {
+    blurb:"Eyes of the wild. Strikes swift and true from the treeline.",
+    stats:{STR:12,DEX:16,CON:12,INT:11,WIS:13,CHA:10},
+    baseHP:26, baseMP:16, hpPerLevel:6, mpPerLevel:3,
+    primary:"DEX",
+    startWeapon:"hunters_bow", startArmor:"leather",
+    abilities:["precise_shot","multi_shot"],
+    summary:"DEX 16 · WIS 13 · precise"
+  },
+  Mage: {
+    blurb:"Keeper of the arcane. Frail of body, devastating of will.",
+    stats:{STR:9,DEX:12,CON:10,INT:16,WIS:14,CHA:11},
+    baseHP:20, baseMP:26, hpPerLevel:4, mpPerLevel:6,
+    primary:"INT",
+    startWeapon:"apprentice_staff", startArmor:"cloth",
+    abilities:["fireball","ice_spike","arcane_blast"],
+    summary:"INT 16 · WIS 14 · spells"
+  }
+};
+
+/* ---------- data: abilities ---------- */
+var ABILITIES = {
+  power_strike:{name:"Power Strike",mp:8,kind:"phys",mult:1.8,
+    desc:"A mighty blow for 1.8× weapon damage."},
+  shield_bash:{name:"Shield Bash",mp:12,kind:"phys",mult:1.0,stun:true,
+    desc:"Strike and stagger the foe, skipping its turn."},
+  precise_shot:{name:"Precise Shot",mp:8,kind:"phys",mult:1.35,pierce:true,
+    desc:"An aimed shot for 1.35× that ignores armor."},
+  multi_shot:{name:"Multi-Shot",mp:14,kind:"phys",multi:[0.6,3],
+    desc:"Loose 2–3 arrows for 0.6× each."},
+  fireball:{name:"Fireball",mp:10,kind:"magic",base:3,
+    desc:"Hurl flame for INT-scaled fire damage."},
+  ice_spike:{name:"Ice Spike",mp:8,kind:"magic",base:2.3,freeze:0.4,
+    desc:"Pierce with ice; 40% chance to freeze the foe."},
+  arcane_blast:{name:"Arcane Blast",mp:18,kind:"magic",base:4.2,
+    desc:"Unleash raw arcane force for heavy damage."}
+};
+
+/* ---------- data: items ---------- */
+var ITEMS = {
+  // weapons
+  rusty_sword:{name:"Rusty Sword",type:"weapon",power:2,desc:"Better than fists. Barely.",price:15},
+  iron_sword:{name:"Iron Sword",type:"weapon",power:5,desc:"A dependable soldier's blade.",price:60},
+  steel_sword:{name:"Steel Sword",type:"weapon",power:9,desc:"Keen-edged and well balanced.",price:180},
+  hunters_bow:{name:"Hunter's Bow",type:"weapon",power:5,desc:"Yew stave, waxed string.",price:60},
+  recurve_bow:{name:"Recurve Bow",type:"weapon",power:9,desc:"Snaps arrows like hornets.",price:180},
+  apprentice_staff:{name:"Apprentice Staff",type:"weapon",power:4,desc:"Focuses raw mana.",price:55},
+  runed_staff:{name:"Runed Staff",type:"weapon",power:8,desc:"Etched with binding sigils.",price:175},
+  blade_of_kings:{name:"Blade of Kings",type:"weapon",power:16,legendary:true,
+    desc:"Forged in Emberpeak's heart. Warriors only.",cls:"Warrior"},
+  bow_of_the_ancient_hunt:{name:"Bow of the Ancient Hunt",type:"weapon",power:15,legendary:true,
+    desc:"Blessed by the Verdant Stag. Rangers only.",cls:"Ranger"},
+  staff_of_eternal_flame:{name:"Staff of Eternal Flame",type:"weapon",power:15,legendary:true,
+    desc:"Its tip never cools. Mages only.",cls:"Mage"},
+  // armor
+  cloth:{name:"Cloth Robes",type:"armor",defense:1,desc:"Cloth. Mostly decorative.",price:20},
+  leather:{name:"Leather Jerkin",type:"armor",defense:3,desc:"Supple and quiet.",price:70},
+  chainmail:{name:"Chainmail",type:"armor",defense:6,desc:"Interlocked steel rings.",price:200},
+  plate:{name:"Plate Harness",type:"armor",defense:9,desc:"A walking fortress.",price:480},
+  // consumables
+  minor_potion:{name:"Minor Healing Potion",type:"heal",amount:25,desc:"Restores 25 HP.",price:18},
+  potion:{name:"Healing Potion",type:"heal",amount:60,desc:"Restores 60 HP.",price:45},
+  mana_potion:{name:"Mana Draught",type:"mana",amount:35,desc:"Restores 35 MP.",price:40},
+  elixir:{name:"Grand Elixir",type:"full",desc:"Fully restores HP and MP.",price:140}
+};
+
+/* ---------- data: enemies ---------- */
+var ENEMIES = {
+  rat:{name:"Giant Rat",hp:12,attack:4,defense:0,xp:20,gold:[3,8]},
+  goblin:{name:"Goblin Scout",hp:16,attack:5,defense:1,xp:28,gold:[5,12],loot:{minor_potion:.25}},
+  boar:{name:"Wild Boar",hp:24,attack:7,defense:2,xp:40,gold:[6,14]},
+  wolf:{name:"Forest Wolf",hp:20,attack:8,defense:1,xp:42,gold:[5,13]},
+  lurker:{name:"Marsh Lurker",hp:34,attack:10,defense:3,xp:60,gold:[10,20],loot:{potion:.2}},
+  witchling:{name:"Bog Witchling",hp:28,attack:12,defense:2,xp:65,gold:[12,24],loot:{mana_potion:.3}},
+  skeleton:{name:"Skeleton Warrior",hp:38,attack:11,defense:4,xp:70,gold:[10,22]},
+  wraith:{name:"Crypt Wraith",hp:46,attack:14,defense:4,xp:95,gold:[18,35],loot:{potion:.3}},
+  hound:{name:"Ash Hound",hp:40,attack:12,defense:3,xp:75,gold:[12,26]},
+  golem:{name:"Cinder Golem",hp:52,attack:13,defense:5,xp:108,gold:[25,45],loot:{elixir:.15}},
+  revenant:{name:"Frost Revenant",hp:50,attack:14,defense:5,xp:100,gold:[20,40]},
+  // legendary bosses (tuned so a prepared, mid-geared hero at the gate level can win)
+  molten_warden:{name:"The Molten Warden",hp:114,attack:17,defense:5,xp:320,gold:[80,120],boss:true},
+  verdant_stag:{name:"The Verdant Stag",hp:108,attack:18,defense:4,xp:320,gold:[80,120],boss:true},
+  hollow_crone:{name:"The Hollow Crone",hp:110,attack:17,defense:5,xp:320,gold:[80,120],boss:true}
+};
+
+/* ---------- data: world ---------- */
+var LOCATIONS = {
+  myrithia:{name:"Myrithia City",x:4,y:2,safe:true,hub:true,
+    desc:"Banners of the old kingdom snap above the market square. The city gates open to road and wild alike.",
+    links:["blytewood","marrow","ashfall"]},
+  blytewood:{name:"Blytewood Forest",x:2,y:2,
+    desc:"Green light filters through ancient oaks. Something rustles just out of sight.",
+    links:["myrithia","witchhollow","whispering"],encounters:["rat","goblin","wolf","boar"],encRate:.7},
+  whispering:{name:"Whispering Glade",x:1,y:0,minLevel:5,legendary:"Ranger",boss:"verdant_stag",
+    desc:"A ring of silver birches hums with old magic. The great Stag is said to guard this place.",
+    links:["blytewood"],encounters:["wolf","boar"],encRate:.5},
+  witchhollow:{name:"Witch's Hollow",x:0,y:2,minLevel:5,legendary:"Mage",boss:"hollow_crone",
+    desc:"Twisted roots and hanging moss. A cracked cauldron still steams at the hollow's heart.",
+    links:["blytewood"],encounters:["witchling","lurker"],encRate:.6},
+  marrow:{name:"Marrow Marshes",x:4,y:4,
+    desc:"Black water and reeds stretch to a grey horizon. The mud remembers everyone who sank here.",
+    links:["myrithia","crypt"],encounters:["lurker","witchling","boar"],encRate:.7},
+  crypt:{name:"The Sunken Crypt",x:6,y:4,minLevel:3,
+    desc:"Stone stairs descend into cold dark. Bones shift in the corners of your torchlight.",
+    links:["marrow"],encounters:["skeleton","wraith"],encRate:.85},
+  ashfall:{name:"Ashfall Foothills",x:6,y:2,minLevel:2,
+    desc:"Grey ash drifts on hot wind. The ground trembles faintly beneath your boots.",
+    links:["myrithia","emberpeak","frostmere"],encounters:["hound","golem","skeleton"],encRate:.7},
+  emberpeak:{name:"Emberpeak Summit",x:7,y:0,minLevel:5,legendary:"Warrior",boss:"molten_warden",
+    desc:"Molten veins glow through cracked black rock. Heat rolls off the summit in waves.",
+    links:["ashfall"],encounters:["golem","hound"],encRate:.5},
+  frostmere:{name:"Frostmere Village",x:7,y:4,safe:true,
+    desc:"A quiet hamlet of snow-capped roofs. Woodsmoke and warm bread scent the air.",
+    links:["ashfall"],encounters:[],encRate:0}
+};
+
+/* ---------- shop stocks ---------- */
+var SHOPS = {
+  myrithia:["minor_potion","potion","mana_potion","iron_sword","hunters_bow","apprentice_staff","leather","chainmail"],
+  frostmere:["potion","mana_potion","elixir","steel_sword","recurve_bow","runed_staff","chainmail","plate"]
+};
+
+/* ---------- pure helpers ---------- */
+function mod(score){ return Math.floor((score-10)/2); }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+function rint(lo,hi){ return lo + Math.floor(Math.random()*(hi-lo+1)); }
+function xpToNext(level){ return level*100; }
+
+function computeDerived(s){
+  var c=CLASSES[s.className];
+  var conM=mod(s.stats.CON), intM=mod(s.stats.INT);
+  var maxHp = c.baseHP + c.hpPerLevel*(s.level-1) + conM*s.level;
+  var maxMp = c.baseMP + c.mpPerLevel*(s.level-1) + Math.max(0,intM);
+  var primM = mod(s.stats[c.primary]);
+  var wpn = s.weapon?ITEMS[s.weapon]:null;
+  var arm = s.armor?ITEMS[s.armor]:null;
+  var attackPower = primM*2 + (wpn?wpn.power:0);
+  var defense = (arm?arm.defense:0) + Math.max(0,Math.floor(conM/2));
+  return {maxHp:Math.max(1,maxHp),maxMp:Math.max(0,maxMp),
+          attackPower:attackPower,defense:defense,primaryMod:primM,intMod:intM};
+}
+
+function makeCharacter(name,className){
+  var c=CLASSES[className];
+  var s={
+    version:1, name:name||"Wanderer", className:className,
+    level:1, xp:0,
+    stats:Object.assign({},c.stats),
+    weapon:c.startWeapon, armor:c.startArmor,
+    inventory:{minor_potion:3},
+    gold:40,
+    location:"myrithia", discovered:["myrithia"],
+    quests:{}, // legendary keyed by class -> true when done
+  };
+  var d=computeDerived(s);
+  s.hp=d.maxHp; s.mp=d.maxMp;
+  return s;
+}
+
+/* grant xp, resolve level ups; returns array of level-up messages */
+function grantXP(s,amount){
+  s.xp += amount;
+  var msgs=[];
+  while(s.xp >= xpToNext(s.level)){
+    s.xp -= xpToNext(s.level);
+    s.level++;
+    // every 2nd level, +1 to primary; every 3rd, +1 CON
+    var c=CLASSES[s.className];
+    if(s.level%2===0){ s.stats[c.primary]++; }
+    if(s.level%3===0){ s.stats.CON++; }
+    var d=computeDerived(s);
+    s.hp=d.maxHp; s.mp=d.maxMp; // full restore on level
+    msgs.push("You reach level "+s.level+"! Wounds knit and power surges.");
+  }
+  return msgs;
+}
+
+/* ---- combat resolution (pure; caller supplies rng via Math.random) ---- */
+function newBattle(enemyId){
+  var e=ENEMIES[enemyId];
+  return {id:enemyId, name:e.name, hp:e.hp, maxHp:e.hp,
+          attack:e.attack, defense:e.defense, xp:e.xp, gold:e.gold,
+          loot:e.loot||null, boss:!!e.boss,
+          stunned:false, playerDefending:false, over:false, result:null};
+}
+
+/* player attacks; returns {events:[{t,cls}], enemyDead} */
+function playerAttack(s,b,kind){
+  var d=computeDerived(s);
+  var ev=[]; var dmg=0;
+  var c=CLASSES[s.className];
+  if(kind==="attack"){
+    dmg = Math.max(1, d.attackPower + rint(0,4) - Math.floor(b.defense/2));
+    ev.push({t:"You strike for "+dmg+" damage.",cls:"hit"});
+  } else if(ABILITIES[kind]){
+    var a=ABILITIES[kind];
+    s.mp -= a.mp;
+    if(a.kind==="phys"){
+      if(a.multi){
+        var hits=rint(2,a.multi[1]); var tot=0;
+        for(var i=0;i<hits;i++){ tot += Math.max(1, Math.round(d.attackPower*a.multi[0]) + rint(0,2) - Math.floor(b.defense/2)); }
+        dmg=tot;
+        ev.push({t:a.name+" — "+hits+" arrows hit for "+dmg+" total.",cls:"hit"});
+      } else {
+        var def = a.pierce?0:Math.floor(b.defense/2);
+        dmg = Math.max(1, Math.round(d.attackPower*a.mult) + rint(0,4) - def);
+        ev.push({t:a.name+" lands for "+dmg+" damage.",cls:"hit"});
+        if(a.stun){ b.stunned=true; ev.push({t:"The "+b.name+" reels, staggered!",cls:"dim"}); }
+      }
+    } else { // magic
+      dmg = Math.max(1, Math.round(d.intMod*a.base) + (ITEMS[s.weapon]?ITEMS[s.weapon].power:0) + rint(0,4));
+      ev.push({t:a.name+" erupts for "+dmg+" arcane damage.",cls:"magic"});
+      if(a.freeze && Math.random()<a.freeze){ b.stunned=true; ev.push({t:"The "+b.name+" freezes solid for a moment!",cls:"magic"}); }
+    }
+  }
+  b.hp -= dmg;
+  if(b.hp<=0){ b.hp=0; return {events:ev, enemyDead:true}; }
+  return {events:ev, enemyDead:false};
+}
+
+/* enemy attacks player; returns {events, playerDead} */
+function enemyAttack(s,b){
+  var ev=[];
+  if(b.stunned){ b.stunned=false; ev.push({t:"The "+b.name+" is stunned and cannot act.",cls:"dim"}); return {events:ev,playerDead:false}; }
+  var d=computeDerived(s);
+  var raw = b.attack + rint(0,3) - Math.floor(d.defense/2);
+  if(b.playerDefending===false && s._defending){ /* legacy guard */ }
+  var dmg = Math.max(1, raw);
+  if(b.playerDefending){ dmg = Math.max(1, Math.round(dmg*0.45)); }
+  s.hp -= dmg;
+  b.playerDefending=false;
+  ev.push({t:"The "+b.name+" hits you for "+dmg+" damage.",cls:"hit"});
+  if(s.hp<=0){ s.hp=0; return {events:ev, playerDead:true}; }
+  return {events:ev, playerDead:false};
+}
+
+/* ---- save serialize (pure) ---- */
+function serialize(s){ return JSON.stringify(s); }
+function deserialize(str){
+  var s=JSON.parse(str);
+  if(!s||!s.className||!CLASSES[s.className]) throw new Error("bad save");
+  return s;
+}
+
+/* ---- world integrity check (used by tests) ---- */
+function validateWorld(){
+  var errs=[];
+  Object.keys(LOCATIONS).forEach(function(id){
+    var L=LOCATIONS[id];
+    (L.links||[]).forEach(function(t){
+      if(!LOCATIONS[t]) errs.push(id+" links to missing "+t);
+      else if((LOCATIONS[t].links||[]).indexOf(id)<0) errs.push("one-way link "+id+"->"+t);
+    });
+    (L.encounters||[]).forEach(function(e){ if(!ENEMIES[e]) errs.push(id+" bad enemy "+e); });
+    if(L.boss && !ENEMIES[L.boss]) errs.push(id+" bad boss "+L.boss);
+  });
+  Object.keys(SHOPS).forEach(function(id){
+    if(!LOCATIONS[id]) errs.push("shop at missing loc "+id);
+    SHOPS[id].forEach(function(it){ if(!ITEMS[it]) errs.push("shop "+id+" bad item "+it); });
+  });
+  Object.keys(CLASSES).forEach(function(cn){
+    var c=CLASSES[cn];
+    if(!ITEMS[c.startWeapon]) errs.push(cn+" bad startWeapon");
+    if(!ITEMS[c.startArmor]) errs.push(cn+" bad startArmor");
+    c.abilities.forEach(function(a){ if(!ABILITIES[a]) errs.push(cn+" bad ability "+a); });
+  });
+  return errs;
+}
+
+/* ============================================================
+   Everything below is DOM / UI. Guarded so Node tests skip it.
+   ============================================================ */
+if (typeof document !== 'undefined') {
+(function(){
+  var S=null;            // game state
+  var B=null;           // active battle
+  var afterCombat=null; // callback when combat ends
+  var pendingLoc=null;  // location being entered (for encounter flow)
+  var SAVE_PREFIX="myrithia_save_";
+  var AUTOSAVE="myrithia_autosave";
+
+  var el={
+    log:document.getElementById('log'),
+    actions:document.getElementById('actions'),
+    hdrMeta:document.getElementById('hdrMeta'),
+    tabs:document.getElementById('tabs'),
+    vChar:document.getElementById('view-character'),
+    vMap:document.getElementById('view-map'),
+    vMenu:document.getElementById('view-menu'),
+    views:{
+      adventure:document.getElementById('view-adventure'),
+      character:document.getElementById('view-character'),
+      map:document.getElementById('view-map'),
+      menu:document.getElementById('view-menu')
+    }
+  };
+
+  /* ---------- rendering helpers ---------- */
+  function logLine(text,cls){
+    var p=document.createElement('p');
+    p.className='line'+(cls?(' '+cls):'');
+    p.innerHTML=text;
+    el.log.appendChild(p);
+    el.views.adventure.parentNode.scrollTop=el.views.adventure.parentNode.scrollHeight;
+  }
+  function clearLog(){ el.log.innerHTML=''; }
+  function locHeader(name){ logLine(name,'loc'); }
+
+  function setActions(list,layout){
+    el.actions.innerHTML='';
+    el.actions.className='actions'+(layout?(' '+layout):(list.length===1?' one':(list.length===3||list.length>4?' ':'')));
+    if(list.length===3) el.actions.classList.add('three');
+    list.forEach(function(a){
+      var b=document.createElement('button');
+      b.className='act'+(a.style?(' '+a.style):'');
+      b.innerHTML=a.sub?('<span>'+a.label+'</span><small>'+a.sub+'</small>'):a.label;
+      if(a.disabled){ b.disabled=true; }
+      else b.addEventListener('click',a.fn);
+      el.actions.appendChild(b);
+    });
+  }
+
+  function toast(msg){
+    var t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition='opacity .3s'; t.style.opacity='0';
+      setTimeout(function(){ t.remove(); },300); },1400);
+  }
+
+  function updateHeader(){
+    if(!S){ el.hdrMeta.innerHTML=''; return; }
+    var d=computeDerived(S);
+    el.hdrMeta.innerHTML=
+      '<span>Lv <b>'+S.level+'</b></span>'+
+      '<span>HP <b>'+S.hp+'/'+d.maxHp+'</b></span>'+
+      '<span>MP <b>'+S.mp+'/'+d.maxMp+'</b></span>'+
+      '<span class="coin"><b>'+S.gold+'</b></span>';
+  }
+
+  /* ---------- tabs ---------- */
+  function showTab(name){
+    Array.prototype.forEach.call(el.tabs.children,function(btn){
+      btn.classList.toggle('active',btn.dataset.tab===name);
+    });
+    Object.keys(el.views).forEach(function(k){
+      el.views[k].classList.toggle('active',k===name);
+    });
+    if(name==='character') renderSheet();
+    if(name==='map') renderMap();
+    if(name==='menu') renderMenu();
+  }
+  el.tabs.addEventListener('click',function(e){
+    var btn=e.target.closest('button'); if(!btn||btn.disabled) return;
+    showTab(btn.dataset.tab);
+  });
+  function setTabsEnabled(on){
+    Array.prototype.forEach.call(el.tabs.children,function(btn){
+      if(btn.dataset.tab!=='adventure') btn.disabled=!on;
+    });
+  }
+
+  /* ---------- TITLE ---------- */
+  function titleScreen(){
+    S=null; B=null; setTabsEnabled(false); showTab('adventure'); updateHeader();
+    clearLog();
+    var wrap=document.createElement('div'); wrap.className='title-wrap';
+    wrap.innerHTML=
+      '<div class="title-orn">✦ ⚜ ✦</div>'+
+      '<h1 class="big">Myrithia<br>Kingdom</h1>'+
+      '<div class="sm">A Tale of Steel &amp; Spell</div>'+
+      '<p class="flavor">The old crown has fallen and the roads run wild. '+
+      'Somewhere in the ruins of the realm, three legendary arms await a worthy hand. '+
+      'Will yours be the name the bards remember?</p>';
+    el.log.innerHTML=''; el.log.appendChild(wrap);
+    var acts=[{label:"New Adventure",style:"gold",fn:createScreen}];
+    if(hasAnySave()) acts.unshift({label:"Continue",style:"gold",fn:continueScreen});
+    setActions(acts,'one');
+  }
+
+  /* ---------- CHARACTER CREATION ---------- */
+  var pickName="", pickClass=null;
+  function createScreen(){
+    clearLog();
+    var box=document.createElement('div');
+    var opts=Object.keys(CLASSES).map(function(cn){
+      var c=CLASSES[cn];
+      return '<div class="classcard" data-cls="'+cn+'">'+
+        '<div class="cn">'+cn+'</div>'+
+        '<div class="cd">'+c.blurb+'</div>'+
+        '<div class="cs">'+c.summary+'</div></div>';
+    }).join('');
+    box.innerHTML=
+      '<div class="field"><label>Name your hero</label>'+
+      '<input id="nameInput" maxlength="18" placeholder="Wanderer" autocomplete="off"></div>'+
+      '<div class="field"><label>Choose your path</label>'+opts+'</div>';
+    el.log.innerHTML=''; el.log.appendChild(box);
+    var input=document.getElementById('nameInput');
+    input.value=pickName;
+    input.addEventListener('input',function(){ pickName=input.value; });
+    box.querySelectorAll('.classcard').forEach(function(card){
+      if(card.dataset.cls===pickClass) card.classList.add('sel');
+      card.addEventListener('click',function(){
+        box.querySelectorAll('.classcard').forEach(function(c){c.classList.remove('sel');});
+        card.classList.add('sel'); pickClass=card.dataset.cls; refreshCreateBtn();
+      });
+    });
+    refreshCreateBtn();
+    function refreshCreateBtn(){
+      setActions([
+        {label:"Back",fn:titleScreen},
+        {label:"Begin",style:"gold",disabled:!pickClass,fn:function(){
+          var nm=(pickName||"").trim()||"Wanderer";
+          S=makeCharacter(nm,pickClass);
+          setTabsEnabled(true); updateHeader();
+          saveTo(AUTOSAVE);
+          clearLog();
+          logLine("The gates of Myrithia rise before you, "+esc(S.name)+" the "+S.className+".",'sys');
+          enterLocation("myrithia",true);
+        }}
+      ]);
+    }
+  }
+
+  /* ---------- CONTINUE ---------- */
+  function continueScreen(){
+    clearLog();
+    logLine("Chronicles","sys");
+    var found=false;
+    var slots=[AUTOSAVE,SAVE_PREFIX+"1",SAVE_PREFIX+"2",SAVE_PREFIX+"3"];
+    var labels={};labels[AUTOSAVE]="Auto-Save";labels[SAVE_PREFIX+"1"]="Slot 1";
+    labels[SAVE_PREFIX+"2"]="Slot 2";labels[SAVE_PREFIX+"3"]="Slot 3";
+    var acts=[];
+    slots.forEach(function(key){
+      var raw=lsGet(key); if(!raw) return;
+      try{ var st=deserialize(raw); found=true;
+        logLine('<b>'+labels[key]+'</b> — '+esc(st.name)+', Lv '+st.level+' '+st.className+' · '+LOCATIONS[st.location].name,'dim');
+        acts.push({label:labels[key],sub:esc(st.name)+" Lv"+st.level,fn:function(){
+          S=deserialize(raw); B=null; setTabsEnabled(true); updateHeader();
+          clearLog(); logLine("You return to your tale.",'sys'); enterLocation(S.location,true);
+        }});
+      }catch(e){}
+    });
+    if(!found) logLine("No chronicles have been written yet.",'dim');
+    acts.push({label:"Back",fn:titleScreen});
+    setActions(acts, acts.length>3?'':'one');
+  }
+
+  /* ---------- LOCATION / TRAVEL ---------- */
+  function enterLocation(id,skipEncounter){
+    S.location=id;
+    if(S.discovered.indexOf(id)<0) S.discovered.push(id);
+    var L=LOCATIONS[id];
+    updateHeader();
+    // encounter check
+    if(!skipEncounter && L.encounters && L.encounters.length && Math.random()<(L.encRate||0)){
+      var foe=L.encounters[rint(0,L.encounters.length-1)];
+      startCombat(foe,function(){ describeLocation(id); });
+      return;
+    }
+    if(S.location==="myrithia" || S.location==="frostmere") saveTo(AUTOSAVE);
+    describeLocation(id);
+  }
+
+  function describeLocation(id){
+    var L=LOCATIONS[id];
+    clearLog();
+    locHeader(L.name);
+    logLine(L.desc,'');
+    // status line
+    var d=computeDerived(S);
+    logLine('<span class="dim">HP '+S.hp+'/'+d.maxHp+' · MP '+S.mp+'/'+d.maxMp+'</span>','');
+
+    var acts=[];
+    // legendary quest present?
+    if(L.legendary && !S.quests[L.legendary]){
+      if(L.legendary===S.className){
+        if(S.level>=(L.minLevel||1)){
+          acts.push({label:"Face "+ENEMIES[L.boss].name.replace(/^The /,''),style:"danger",sub:"Legendary trial",fn:function(){
+            logLine(ENEMIES[L.boss].name+" turns to face you. This is your trial.",'sys');
+            startCombat(L.boss,function(){ describeLocation(id); },true);
+          }});
+        } else {
+          logLine("You feel the trial here is beyond you. Return at level "+(L.minLevel||1)+".",'dim');
+        }
+      } else {
+        logLine("This place calls to another kind of hero. Its trial is not yours to claim.",'dim');
+      }
+    }
+    // shop / inn
+    if(SHOPS[id]) acts.push({label:"Merchant",fn:function(){ showTab('menu'); renderShop(id); }});
+    if(L.safe) acts.push({label:"Rest at Inn",sub:"Restore · 20◈",style:"gold",fn:function(){ restInn(id); }});
+    // explore (fight) if huntable
+    if(L.encounters && L.encounters.length){
+      acts.push({label:"Search the area",sub:"Risk an encounter",fn:function(){
+        var foe=L.encounters[rint(0,L.encounters.length-1)];
+        startCombat(foe,function(){ describeLocation(id); });
+      }});
+    }
+    // travel
+    acts.push({label:"Travel",style:"gold",fn:function(){ travelMenu(id); }});
+    setActions(acts, acts.length>4?'':(acts.length===1?'one':''));
+  }
+
+  function travelMenu(from){
+    var L=LOCATIONS[from];
+    logLine("Where will the road take you?",'sys');
+    var acts=L.links.map(function(to){
+      var T=LOCATIONS[to];
+      var locked = T.minLevel && S.level<T.minLevel;
+      return {label:T.name, sub:locked?("Requires Lv "+T.minLevel):(T.safe?"Safe haven":"Wilds"),
+        disabled:locked, fn:function(){
+          logLine("You set out for "+T.name+"...",'dim');
+          enterLocation(to);
+        }};
+    });
+    acts.push({label:"Stay here",fn:function(){ describeLocation(from); }});
+    setActions(acts, acts.length>4?'':'');
+  }
+
+  function restInn(id){
+    if(S.gold<20){ toast("Not enough gold."); return; }
+    S.gold-=20;
+    var d=computeDerived(S); S.hp=d.maxHp; S.mp=d.maxMp;
+    updateHeader(); saveTo(AUTOSAVE);
+    logLine("You take a warm bed and a hot meal. HP and MP fully restored.",'heal');
+    describeLocation(id);
+  }
+
+  /* ---------- COMBAT ---------- */
+  function startCombat(enemyId,onEnd,isBoss){
+    B=newBattle(enemyId); afterCombat=onEnd; setTabsEnabled(false);
+    clearLog();
+    logLine((isBoss?"⚔ LEGENDARY TRIAL ⚔":"⚔ Ambush! ⚔"),'sys');
+    logLine("A "+B.name+" blocks your path!",'hit');
+    renderCombat();
+  }
+
+  function renderCombat(){
+    // enemy banner + player bars appended fresh each turn block
+    var d=computeDerived(S);
+    var banner=document.createElement('div'); banner.className='foe';
+    banner.innerHTML='<div class="name">'+B.name+(B.boss?' <span class="tag">BOSS</span>':'')+'</div>'+
+      '<div class="bar"><i style="width:'+(B.hp/B.maxHp*100)+'%"></i></div>'+
+      '<div class="barlbl"><span>Foe</span><span>'+B.hp+' / '+B.maxHp+'</span></div>'+
+      '<div class="bar mp" style="background:#142a1e"><i class="pl" style="width:'+(S.hp/d.maxHp*100)+'%;background:linear-gradient(90deg,#c0453b,#e06a5f)"></i></div>'+
+      '<div class="barlbl"><span>Your HP</span><span>'+S.hp+' / '+d.maxHp+'</span></div>'+
+      '<div class="bar mp"><i style="width:'+(d.maxMp?S.mp/d.maxMp*100:0)+'%"></i></div>'+
+      '<div class="barlbl"><span>Your MP</span><span>'+S.mp+' / '+d.maxMp+'</span></div>';
+    el.log.appendChild(banner);
+    el.views.adventure.parentNode.scrollTop=el.views.adventure.parentNode.scrollHeight;
+
+    // action list
+    var c=CLASSES[S.className];
+    var acts=[{label:"Attack",fn:function(){ doPlayerTurn("attack"); }},
+              {label:"Defend",sub:"Brace for the blow",fn:function(){ B.playerDefending=true; logLine("You raise your guard.",'dim'); enemyTurn(); }}];
+    c.abilities.forEach(function(aid){
+      var a=ABILITIES[aid];
+      acts.push({label:a.name,sub:a.mp+" MP",style:(a.kind==="magic"?"magic":""),
+        disabled:S.mp<a.mp, fn:function(){ doPlayerTurn(aid); }});
+    });
+    // items
+    var healables=Object.keys(S.inventory).filter(function(k){return S.inventory[k]>0 && ["heal","mana","full"].indexOf(ITEMS[k].type)>=0;});
+    acts.push({label:"Use Item",sub:healables.length?(healables.length+" available"):"none",
+      disabled:!healables.length, fn:function(){ combatItemMenu(); }});
+    acts.push({label:"Flee",style:"danger",fn:function(){ tryFlee(); }});
+    setActions(acts, acts.length>4?'':'');
+  }
+
+  function doPlayerTurn(kind){
+    var r=playerAttack(S,B,kind);
+    r.events.forEach(function(e){ logLine(e.t,e.cls); });
+    updateHeader();
+    if(r.enemyDead){ winCombat(); return; }
+    enemyTurn();
+  }
+
+  function enemyTurn(){
+    var r=enemyAttack(S,B);
+    r.events.forEach(function(e){ logLine(e.t,e.cls); });
+    updateHeader();
+    if(r.playerDead){ loseCombat(); return; }
+    renderCombat();
+  }
+
+  function combatItemMenu(){
+    var healables=Object.keys(S.inventory).filter(function(k){return S.inventory[k]>0 && ["heal","mana","full"].indexOf(ITEMS[k].type)>=0;});
+    var acts=healables.map(function(k){
+      var it=ITEMS[k];
+      return {label:it.name,sub:"x"+S.inventory[k],fn:function(){ useItem(k); B.playerDefending=false; enemyTurn(); }};
+    });
+    acts.push({label:"Back",fn:renderCombat});
+    setActions(acts, acts.length>4?'':'');
+  }
+
+  function tryFlee(){
+    if(B.boss){ logLine("There is no fleeing a legendary trial.",'dim'); renderCombat(); return; }
+    if(Math.random()<0.55){
+      logLine("You break away and escape!",'heal');
+      B=null; setTabsEnabled(true);
+      var cb=afterCombat; afterCombat=null; if(cb) cb();
+    } else {
+      logLine("You stumble — the "+B.name+" catches you!",'hit');
+      enemyTurn();
+    }
+  }
+
+  function winCombat(){
+    logLine("The "+B.name+" falls.",'sys');
+    var goldGain=rint(B.gold[0],B.gold[1]);
+    S.gold+=goldGain;
+    logLine("You loot "+goldGain+" gold.",'loot');
+    // item loot
+    if(B.loot){ Object.keys(B.loot).forEach(function(k){
+      if(Math.random()<B.loot[k]){ addItem(k,1); logLine("You find a "+ITEMS[k].name+".",'loot'); }
+    }); }
+    // xp
+    var msgs=grantXP(S,B.xp);
+    logLine("You gain "+B.xp+" experience.",'loot');
+    msgs.forEach(function(m){ logLine(m,'heal'); });
+    // legendary reward
+    if(B.boss){
+      var L=LOCATIONS[S.location];
+      S.quests[L.legendary]=true;
+      var reward = L.legendary==="Warrior"?"blade_of_kings":L.legendary==="Ranger"?"bow_of_the_ancient_hunt":"staff_of_eternal_flame";
+      addItem(reward,1);
+      logLine("From the fallen foe you claim the <b>"+ITEMS[reward].name+"</b>!",'loot');
+      logLine("Equip it from your Character sheet.",'dim');
+    }
+    updateHeader(); B=null; setTabsEnabled(true);
+    if(S.location==="myrithia"||S.location==="frostmere") saveTo(AUTOSAVE); else saveTo(AUTOSAVE);
+    var cb=afterCombat; afterCombat=null;
+    setActions([{label:"Continue",style:"gold",fn:function(){ if(cb) cb(); }}],'one');
+  }
+
+  function loseCombat(){
+    logLine("Darkness takes you...",'hit');
+    logLine("Kindly hands drag you back to Myrithia. You wake in the infirmary, lighter of purse.",'dim');
+    var lost=Math.floor(S.gold*0.3); S.gold-=lost;
+    B=null; setTabsEnabled(true);
+    S.location="myrithia";
+    var d=computeDerived(S); S.hp=Math.max(1,Math.floor(d.maxHp*0.5)); S.mp=Math.floor(d.maxMp*0.5);
+    updateHeader(); saveTo(AUTOSAVE);
+    setActions([{label:"Wake in Myrithia",style:"gold",fn:function(){
+      logLine("You lost "+lost+" gold recovering.",'dim'); describeLocation("myrithia"); }}],'one');
+  }
+
+  /* ---------- ITEMS ---------- */
+  function addItem(id,n){ S.inventory[id]=(S.inventory[id]||0)+(n||1); }
+  function useItem(id){
+    var it=ITEMS[id]; if(!S.inventory[id]) return;
+    var d=computeDerived(S);
+    if(it.type==="heal"){ var h=Math.min(it.amount,d.maxHp-S.hp); S.hp+=h; logLine("You drink the "+it.name+". +"+h+" HP.",'heal'); }
+    else if(it.type==="mana"){ var m=Math.min(it.amount,d.maxMp-S.mp); S.mp+=m; logLine("You drink the "+it.name+". +"+m+" MP.",'magic'); }
+    else if(it.type==="full"){ S.hp=d.maxHp; S.mp=d.maxMp; logLine("The "+it.name+" restores you completely.",'heal'); }
+    S.inventory[id]--; if(S.inventory[id]<=0) delete S.inventory[id];
+    updateHeader();
+  }
+
+  /* ---------- CHARACTER SHEET ---------- */
+  function renderSheet(){
+    if(!S){ el.vChar.innerHTML='<p class="dim center">No hero yet.</p>'; return; }
+    var d=computeDerived(S);
+    var c=CLASSES[S.className];
+    var wpn=ITEMS[S.weapon], arm=ITEMS[S.armor];
+    var abil=c.abilities.map(function(a){return '<span class="tag">'+ABILITIES[a].name+'</span>';}).join('');
+
+    var stats=['STR','DEX','CON','INT','WIS','CHA'].map(function(k){
+      var m=mod(S.stats[k]); var ms=(m>=0?'+':'')+m;
+      return '<div class="abil"><div class="k">'+k+'</div><div class="v">'+S.stats[k]+'</div><div class="m">'+ms+'</div></div>';
+    }).join('');
+
+    // inventory (non-equipped)
+    var invKeys=Object.keys(S.inventory).filter(function(k){return S.inventory[k]>0;});
+    var invHtml = invKeys.length? invKeys.map(function(k){
+      var it=ITEMS[k]; var canEquip=(it.type==="weapon"||it.type==="armor");
+      var canUse=(["heal","mana","full"].indexOf(it.type)>=0);
+      var wrong = it.type==="weapon" && it.cls && it.cls!==S.className;
+      var btn = wrong? '<span class="d">not your class</span>' :
+                canEquip? '<button data-equip="'+k+'">Equip</button>' :
+                canUse? '<button data-use="'+k+'">Use</button>' : '';
+      return '<div class="invitem"><span>'+it.name+' <span class="d">×'+S.inventory[k]+
+        (it.legendary?' · legendary':'')+'</span></span>'+btn+'</div>';
+    }).join('') : '<p class="dim">Your pack is empty.</p>';
+
+    el.vChar.innerHTML=
+      '<div class="who">'+esc(S.name)+'</div>'+
+      '<div class="sub">Level '+S.level+' '+S.className+'</div>'+
+
+      '<div class="barlbl"><span>Experience</span><span>'+S.xp+' / '+xpToNext(S.level)+'</span></div>'+
+      '<div class="bar xp"><i style="width:'+(S.xp/xpToNext(S.level)*100)+'%"></i></div>'+
+
+      '<div class="abilities">'+stats+'</div>'+
+
+      '<div class="rows">'+
+        row('Hit Points',S.hp+' / '+d.maxHp)+
+        row('Mana',S.mp+' / '+d.maxMp)+
+        row('Attack Power',d.attackPower,'mono')+
+        row('Defense',d.defense,'mono')+
+        row('Gold',S.gold+' ◈')+
+      '</div>'+
+
+      '<h2>Arms &amp; Armor</h2>'+
+      '<div class="rows">'+
+        row('Weapon',wpn.name+' (+'+wpn.power+')')+
+        row('Armor',arm.name+' (def '+arm.defense+')')+
+      '</div>'+
+
+      '<h2>Abilities</h2><div>'+abil+'</div>'+
+
+      '<h2 style="margin-top:16px">Pack</h2><div class="invlist">'+invHtml+'</div>';
+
+    el.vChar.querySelectorAll('[data-equip]').forEach(function(b){
+      b.addEventListener('click',function(){ equip(b.dataset.equip); });
+    });
+    el.vChar.querySelectorAll('[data-use]').forEach(function(b){
+      b.addEventListener('click',function(){ useItem(b.dataset.use); renderSheet(); });
+    });
+
+    function row(k,v,cls){ return '<div class="row"><span class="k">'+k+'</span><span class="v'+(cls?' '+cls:'')+'">'+v+'</span></div>'; }
+  }
+
+  function equip(id){
+    var it=ITEMS[id]; if(!it) return;
+    if(it.type==="weapon" && it.cls && it.cls!==S.className){ toast("Not for your class."); return; }
+    var slot = it.type==="weapon"?"weapon":"armor";
+    var old=S[slot];
+    S[slot]=id;
+    S.inventory[id]--; if(S.inventory[id]<=0) delete S.inventory[id];
+    if(old) addItem(old,1);
+    toast("Equipped "+it.name);
+    updateHeader(); renderSheet();
+  }
+
+  /* ---------- MAP ---------- */
+  function renderMap(){
+    if(!S){ el.vMap.innerHTML='<p class="dim center">No map yet.</p>'; return; }
+    // build grid
+    var maxX=0,maxY=0;
+    Object.keys(LOCATIONS).forEach(function(id){ maxX=Math.max(maxX,LOCATIONS[id].x); maxY=Math.max(maxY,LOCATIONS[id].y); });
+    var cellW=14;
+    var grid=[];
+    for(var y=0;y<=maxY;y++){ grid[y]=new Array((maxX+1)*cellW).fill(' '); }
+    // draw connections (simple straight char runs) — light dotting
+    function put(y,x,ch){ if(grid[y]) grid[y][x]=ch; }
+    // place nodes
+    var codeMap={};
+    Object.keys(LOCATIONS).forEach(function(id){
+      var L=LOCATIONS[id];
+      var discovered = S.discovered.indexOf(id)>=0;
+      var here = S.location===id;
+      var label = discovered? shortName(L.name) : "???";
+      if(here) label="["+label+"]";
+      var startX=L.x*cellW;
+      for(var i=0;i<label.length && startX+i<grid[L.y].length;i++){ grid[L.y][startX+i]=label[i]; }
+      codeMap[id]={x:startX,here:here,discovered:discovered};
+    });
+    var lines=grid.map(function(r){return r.join('').replace(/\s+$/,'');});
+    var pre=lines.join('\n');
+    // highlight current loc name in blood, discovered brass
+    pre=escPre(pre);
+    // wrap current [name] in span
+    var curName=escPre("["+shortName(LOCATIONS[S.location].name)+"]");
+    pre=pre.replace(curName,'<span class="cur">'+curName+'</span>');
+
+    var legend=
+      '<div class="maplegend">'+
+      '<span class="cur">[ ]</span> you are here &nbsp; ??? undiscovered<br>'+
+      'Current: <b style="color:var(--brass)">'+LOCATIONS[S.location].name+'</b>'+
+      '</div>';
+
+    el.vMap.innerHTML='<h2>Realm of Myrithia</h2><pre>'+pre+'</pre>'+legend+
+      '<p class="dim" style="margin-top:12px">Travel from the Adventure screen to move between regions. '+
+      'Unexplored places reveal themselves as you reach them.</p>';
+  }
+  function shortName(n){
+    return n.replace("Myrithia City","Myrithia").replace(" Forest","wood").replace(" Marshes"," Marsh")
+      .replace("The Sunken Crypt","Crypt").replace(" Foothills"," Hills").replace(" Summit"," Peak")
+      .replace(" Village","").replace(" Glade"," Glade").replace(" Hollow"," Hollow")
+      .replace("Whispering Glade","Whisper").replace("Witch's Hollow","W.Hollow")
+      .replace("Ashfall Hills","Ashfall").replace("Emberpeak Peak","Emberpeak")
+      .replace("Blytewoodwood","Blytewood");
+  }
+
+  /* ---------- SHOP ---------- */
+  function renderShop(id){
+    showTab('menu');
+    var stock=SHOPS[id]||[];
+    var rows=stock.map(function(k){
+      var it=ITEMS[k];
+      var afford=S.gold>=it.price;
+      var wrong = it.type==="weapon" && it.cls && it.cls!==S.className;
+      var stats = it.type==="weapon"?("+"+it.power+" atk"): it.type==="armor"?("def "+it.defense):
+                  it.type==="heal"?("+"+it.amount+" HP"): it.type==="mana"?("+"+it.amount+" MP"):"full restore";
+      return '<div class="shopitem"><div class="info"><div class="nm">'+it.name+'</div>'+
+        '<div class="ds">'+stats+' · '+it.desc+'</div></div>'+
+        '<div class="price">'+it.price+' ◈</div>'+
+        '<button data-buy="'+k+'"'+((!afford||wrong)?' disabled':'')+'>'+(wrong?'—':'Buy')+'</button></div>';
+    }).join('');
+    // sell section
+    var sellables=Object.keys(S.inventory).filter(function(k){
+      return S.inventory[k]>0 && !ITEMS[k].legendary && k!==S.weapon && k!==S.armor;
+    });
+    var sellRows = sellables.length? sellables.map(function(k){
+      var it=ITEMS[k]; var val=Math.floor((it.price||10)/2);
+      return '<div class="shopitem"><div class="info"><div class="nm">'+it.name+' <span class="ds">×'+S.inventory[k]+'</span></div>'+
+        '<div class="ds">sell for '+val+' ◈</div></div>'+
+        '<button data-sell="'+k+'">Sell</button></div>';
+    }).join('') : '<p class="dim">Nothing to sell.</p>';
+
+    el.vMenu.innerHTML='<div class="shop"><h2>'+LOCATIONS[id].name+' Merchant</h2>'+
+      '<p class="dim" style="margin-top:2px">Gold: <b style="color:var(--brass)">'+S.gold+' ◈</b></p>'+
+      rows+'<h2 style="margin-top:18px">Sell</h2>'+sellRows+'</div>';
+
+    el.vMenu.querySelectorAll('[data-buy]').forEach(function(b){
+      b.addEventListener('click',function(){ buy(b.dataset.buy,id); });
+    });
+    el.vMenu.querySelectorAll('[data-sell]').forEach(function(b){
+      b.addEventListener('click',function(){ sell(b.dataset.sell,id); });
+    });
+
+    setActions([{label:"Leave Merchant",style:"gold",fn:function(){ showTab('adventure'); describeLocation(id); }}],'one');
+  }
+  function buy(k,shopId){
+    var it=ITEMS[k]; if(S.gold<it.price){ toast("Not enough gold."); return; }
+    S.gold-=it.price; addItem(k,1); toast("Bought "+it.name); updateHeader(); renderShop(shopId);
+  }
+  function sell(k,shopId){
+    if(!S.inventory[k]) return;
+    var val=Math.floor((ITEMS[k].price||10)/2);
+    S.inventory[k]--; if(S.inventory[k]<=0) delete S.inventory[k];
+    S.gold+=val; toast("Sold for "+val+" ◈"); updateHeader(); renderShop(shopId);
+  }
+
+  /* ---------- MENU / SAVE ---------- */
+  function renderMenu(){
+    if(!S){ el.vMenu.innerHTML='<p class="dim center">No game in progress.</p>'; return; }
+    el.vMenu.innerHTML=
+      '<h2>Records &amp; Saves</h2>'+
+      '<p class="dim" style="margin:6px 0 14px">Save your progress to a slot. Saves live in this browser. '+
+      'Auto-save happens when you reach a safe town or finish a battle.</p>'+
+      '<div class="rows" id="saveRows"></div>'+
+      '<h2 style="margin-top:18px">Danger Zone</h2>';
+    var rows=document.getElementById('saveRows');
+    [1,2,3].forEach(function(n){
+      var key=SAVE_PREFIX+n; var raw=lsGet(key);
+      var info = raw? (function(){try{var st=deserialize(raw);return esc(st.name)+" Lv"+st.level;}catch(e){return "corrupt";}})() : "empty";
+      var d=document.createElement('div'); d.className='row';
+      d.innerHTML='<span class="k">Slot '+n+' <span class="dim">'+info+'</span></span>';
+      var wrap=document.createElement('span'); wrap.className='v';
+      var sv=document.createElement('button'); sv.textContent='Save'; styleMini(sv);
+      sv.addEventListener('click',function(){ saveTo(key); toast("Saved to Slot "+n); renderMenu(); });
+      var ld=document.createElement('button'); ld.textContent='Load'; styleMini(ld); ld.disabled=!raw;
+      ld.addEventListener('click',function(){ try{ S=deserialize(lsGet(key)); B=null; updateHeader(); toast("Loaded Slot "+n); showTab('adventure'); clearLog(); logLine("You resume your tale.",'sys'); describeLocation(S.location);}catch(e){toast("Load failed.");} });
+      wrap.appendChild(sv); wrap.appendChild(ld); d.appendChild(wrap); rows.appendChild(d);
+    });
+    var acts=[{label:"Abandon &amp; Restart",style:"danger",fn:function(){
+      if(confirm("Abandon this hero and return to the title? Auto-save will be cleared.")){
+        lsRemove(AUTOSAVE); titleScreen();
+      }
+    }}];
+    setActions(acts,'one');
+    function styleMini(b){ b.style.cssText='font-family:Cinzel,serif;font-size:11px;background:var(--ink-3);color:var(--parch);border:1px solid var(--brass-dim);border-radius:6px;padding:6px 12px;margin-left:6px;cursor:pointer;'; }
+  }
+
+  /* ---------- storage wrappers ---------- */
+  function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
+  function lsSet(k,v){ try{localStorage.setItem(k,v);return true;}catch(e){return false;} }
+  function lsRemove(k){ try{localStorage.removeItem(k);}catch(e){} }
+  function saveTo(key){ if(S) lsSet(key,serialize(S)); }
+  function hasAnySave(){
+    return !!(lsGet(AUTOSAVE)||lsGet(SAVE_PREFIX+"1")||lsGet(SAVE_PREFIX+"2")||lsGet(SAVE_PREFIX+"3"));
+  }
+
+  /* ---------- util ---------- */
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function escPre(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+
+  /* ---------- boot ---------- */
+  window.addEventListener('beforeunload',function(){ if(S) saveTo(AUTOSAVE); });
+  titleScreen();
+})();
+}
+
+/* export pure API for Node tests */
+if (typeof module !== 'undefined' && module.exports){
+  module.exports = {
+    CLASSES,ABILITIES,ITEMS,ENEMIES,LOCATIONS,SHOPS,
+    mod,xpToNext,computeDerived,makeCharacter,grantXP,
+    newBattle,playerAttack,enemyAttack,serialize,deserialize,validateWorld
+  };
+}
+</script>
+</body>
+</html>

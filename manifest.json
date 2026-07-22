@@ -1,0 +1,14 @@
+{
+  "name": "Myrithia Kingdom",
+  "short_name": "Myrithia",
+  "description": "A candlelit text RPG — Warrior, Ranger, or Mage, nine regions, one legendary weapon.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1220",
+  "theme_color": "#0d1220",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.png", "sizes": "351x349", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "351x349", "type": "image/png", "purpose": "maskable" }
+  ]
+}
